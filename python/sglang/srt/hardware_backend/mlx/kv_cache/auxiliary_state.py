@@ -281,6 +281,17 @@ class MlxAuxiliaryStateStorage(StateStorage):
     them through the token allocator. The MLX table binds a request's slot when
     it binds the row, and release keeps the MLX table's rules."""
 
+    def pending_request_slots(self, table, req) -> int:
+        """The live slot plus the one mid-prompt snapshot slot a request without
+        a tracked snapshot will take: the pool has no extra-buffer tracking, but
+        radix-held snapshots must still be evicted for that slot before the pool
+        runs dry."""
+        return int(not req.kv.holds_mamba) + (
+            table.mamba_initial_tracking_slots
+            if req.kv.mamba_ping_pong_track_buffer is None
+            else 0
+        )
+
     def acquire(self, table, reqs, rows) -> None:
         """Nothing left to bind: the MLX table's ``alloc`` gave each request
         its auxiliary slot, or kept the one it holds, with its row."""
@@ -327,6 +338,7 @@ class MlxAuxiliaryStateReqToTokenPool(ReqToTokenPool):
             short_conv_pool=None,
             ngram_pool=None,
         )
+        self.mamba_initial_tracking_slots = 1
         self.enable_mamba_extra_buffer = False
         self.req_index_to_auxiliary_state_index_mapping = torch.zeros(
             self._alloc_size, dtype=torch.int32, device=device

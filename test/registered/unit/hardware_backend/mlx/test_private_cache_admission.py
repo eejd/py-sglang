@@ -72,7 +72,6 @@ def _ask(budget, has_slot, prefill_tokens, prompt_tokens=None):
         total_tokens=16,
         max_new_tokens=8,
         input_tokens=prefill_tokens if prompt_tokens is None else prompt_tokens,
-        swa_host_hit_length=0,
         chunk_limit=None,
     )[0]
 
