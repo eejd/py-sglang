@@ -111,9 +111,11 @@ assert not any(name == "mlx" or name.startswith("mlx.") for name in sys.modules)
         )
 
     def test_version_gates(self):
-        self.assertTrue(runtime._is_stable_series("2.13.7", (2, 13)))
-        self.assertFalse(runtime._is_stable_series("2.14.0", (2, 13)))
-        self.assertFalse(runtime._is_stable_series("2.13.1rc1", (2, 13)))
+        self.assertTrue(runtime._is_stable_series("2.14.7", (2, 14)))
+        self.assertFalse(runtime._is_stable_series("2.13.7", (2, 14)))
+        self.assertFalse(runtime._is_stable_series("2.15.0", (2, 14)))
+        self.assertFalse(runtime._is_stable_series("2.14.1rc1", (2, 14)))
+        self.assertFalse(runtime._is_stable_series("2.14.1a0+gitunknown", (2, 14)))
 
         minimum = Version("0.32.0")
         self.assertTrue(runtime._is_stable_at_least("0.32.0", minimum))
@@ -127,11 +129,11 @@ assert not any(name == "mlx" or name.startswith("mlx.") for name in sys.modules)
 
     def test_unvalidated_runtime_pairs_are_rejected(self):
         cases = (
-            ("2.14.0", "0.32.0", "stable Torch 2.13.x"),
-            ("2.13.0", "0.31.9", "MLX >= 0.32.0"),
-            ("2.13.1rc1", "0.32.0", "stable Torch 2.13.x"),
-            ("2.13.0", "0.33.0rc1", "MLX >= 0.32.0"),
-            ("2.13.0", None, "MLX unknown"),
+            ("2.13.0", "0.32.0", "stable Torch 2.14.x"),
+            ("2.14.0", "0.31.9", "MLX >= 0.32.0"),
+            ("2.14.1rc1", "0.32.0", "stable Torch 2.14.x"),
+            ("2.14.0", "0.33.0rc1", "MLX >= 0.32.0"),
+            ("2.14.0", None, "MLX unknown"),
         )
         for torch_version, mlx_version, message in cases:
             with self.subTest(torch=torch_version, mlx=mlx_version):
@@ -162,7 +164,7 @@ assert not any(name == "mlx" or name.startswith("mlx.") for name in sys.modules)
                         mock.patch.dict(
                             sys.modules, {"mlx": fake_mlx, "mlx.core": fake_core}
                         ),
-                        mock.patch.object(torch, "__version__", "2.13.7"),
+                        mock.patch.object(torch, "__version__", "2.14.7"),
                         mock.patch.object(
                             torch.backends.mps, "is_available", return_value=True
                         ),
@@ -200,7 +202,7 @@ assert not any(name == "mlx" or name.startswith("mlx.") for name in sys.modules)
                     with mock.patch.dict(
                         sys.modules, {"mlx": fake_mlx, "mlx.core": fake_core}
                     ):
-                        with mock.patch.object(torch, "__version__", "2.13.0"):
+                        with mock.patch.object(torch, "__version__", "2.14.0"):
                             with mock.patch.object(
                                 torch.backends.mps,
                                 "is_available",
@@ -224,7 +226,7 @@ assert not any(name == "mlx" or name.startswith("mlx.") for name in sys.modules)
         try:
             with mock.patch.dict(os.environ, {"SGLANG_USE_MLX": "1"}):
                 with mock.patch.object(torch, "__version__", "2.12.1"):
-                    with self.assertRaisesRegex(RuntimeError, "stable Torch 2.13.x"):
+                    with self.assertRaisesRegex(RuntimeError, "stable Torch 2.14.x"):
                         from sglang.srt.server_args import ServerArgs
 
                         # The check runs in the pipeline, and the pipeline runs
