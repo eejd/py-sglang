@@ -26,7 +26,7 @@ from sglang.srt.runtime_context import get_context, reset_context
 from sglang.test.ci.ci_register import register_mlx_ci
 from sglang.test.test_utils import CustomTestCase
 
-register_mlx_ci(est_time=1, suite="stage-a-unit-test-mlx")
+register_mlx_ci(est_time=1, suite="extra-unit-test-mlx")
 
 _HAS_MLX = importlib.util.find_spec("mlx") is not None
 _SKIP_REASON = "requires mlx"
@@ -41,18 +41,8 @@ if _HAS_MLX:
     from sglang.srt.hardware_backend.mlx.model_runner_stub import (
         MlxModelRunnerStub,
     )
-    from sglang.srt.server_args import ServerArgs, set_global_server_args_for_scheduler
-
-
-def _component_params(test):
-    """No_buffer cache-init params, with the server args the component's
-    checkpoint geometry reads published (production has both) and unpublished
-    again when the test ends."""
-    test.addCleanup(reset_context)
-    server_args = ServerArgs(model_path="dummy", page_size=1)
-    server_args._mamba_cache_chunk_size = 64
-    set_global_server_args_for_scheduler(server_args)
-    return SimpleNamespace(enable_mamba_extra_buffer=False, page_size=1)
+    from sglang.srt.mem_cache.unified_cache.component_type import ComponentType
+    from sglang.test.tree_slots import tree_slots_of
 
 
 def _arch(hybrid):
@@ -136,10 +126,7 @@ def _hybrid_stub_for_initialize(
 
 
 def _fake_req():
-    return SimpleNamespace(
-        inflight_middle_chunks=0,
-        kv=ReqKvInfo(),
-    )
+    return SimpleNamespace(kv=ReqKvInfo())
 
 
 @unittest.skipUnless(_HAS_MLX, _SKIP_REASON)
@@ -336,10 +323,15 @@ class TestMlxHybridInitializeAllocation(CustomTestCase):
         with _arch(hybrid=True), _published(stub):
             stub.initialize()
         pool = stub.req_to_token_pool
-        component = MlxAuxiliaryStateComponent(
-            SimpleNamespace(req_to_token_pool=pool),
-            _component_params(self),
-        )
+        tree_slots = tree_slots_of((ComponentType.MAMBA,), checkpoint_interval=64)
+        with _published(stub):
+            component = MlxAuxiliaryStateComponent(
+                SimpleNamespace(req_to_token_pool=pool),
+                SimpleNamespace(
+                    enable_mamba_extra_buffer=False, tree_slots=tree_slots, page_size=1
+                ),
+                tree_slots[0],
+            )
         aux_capacity = pool.auxiliary_state_pool.available_size()
         for _ in range(3 * aux_capacity):
             req = _fake_req()

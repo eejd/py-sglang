@@ -96,18 +96,20 @@ class TestAuxiliaryStatePoolBudget(unittest.TestCase):
         radix_held = pool.auxiliary_state_pool.alloc(3)  # the tree owns every slot
         evicted = []
 
-        def evict_for_alloc(params: EvictParams):
-            evicted.append(params.mamba_num)
-            pool.auxiliary_state_pool.free(radix_held[: params.mamba_num])
+        def evict_for_alloc(demand):
+            evicted.append(demand.state_slots)
+            pool.auxiliary_state_pool.free(radix_held[: demand.state_slots])
 
         tree = SimpleNamespace(
-            supports_mamba=lambda: True, evict_for_alloc=evict_for_alloc
+            supports_mamba=lambda: True,
+            request_mamba_only=False,
+            evict_for_alloc=evict_for_alloc,
         )
         req = SimpleNamespace(
             kv=SimpleNamespace(holds_mamba=False, mamba_ping_pong_track_buffer=None)
         )
 
-        ok = ensure_mamba_capacity(pool, [req], tree)
+        ok = ensure_mamba_capacity(pool, pool.state, [req], tree)
 
         self.assertTrue(ok)
         # the live slot and the tracked-snapshot slot of the request
