@@ -8,7 +8,7 @@ from packaging.version import InvalidVersion, Version
 from sglang.srt.environ import envs
 
 _MIN_MLX_VERSION = Version("0.32.0")
-_SUPPORTED_TORCH_SERIES = (2, 13)
+_SUPPORTED_TORCH_SERIES = (2, 14)
 
 
 def _is_stable_series(raw_version: object, series: tuple[int, int]) -> bool:
@@ -33,7 +33,7 @@ def _validate_runtime() -> None:
         import mlx.core as mx
     except ImportError:
         raise RuntimeError(
-            "SGLANG_USE_MLX requires stable Torch 2.13.x and MLX >= 0.32.0, "
+            "SGLANG_USE_MLX requires stable Torch 2.14.x and MLX >= 0.32.0, "
             "but MLX is not installed; reinstall with "
             "the srt_mps extra"
         ) from None
@@ -43,7 +43,7 @@ def _validate_runtime() -> None:
         torch_version, _SUPPORTED_TORCH_SERIES
     ) or not _is_stable_at_least(mlx_version, _MIN_MLX_VERSION):
         raise RuntimeError(
-            "SGLANG_USE_MLX requires stable Torch 2.13.x and MLX >= 0.32.0; "
+            "SGLANG_USE_MLX requires stable Torch 2.14.x and MLX >= 0.32.0; "
             "found "
             f"Torch {torch_version or 'unknown'} + MLX {mlx_version or 'unknown'}; "
             "reinstall with the srt_mps extra"
