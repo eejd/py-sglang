@@ -70,13 +70,13 @@ class TestGrammarWithoutSampling(CustomTestCase):
             def apply_vocab_mask(self, logits, vocab_mask):
                 logits[0, 1] = -float("inf")
 
+        req = SimpleNamespace(rid="r0", grammar=FakeGrammar() if grammar else None)
         sinfo = SimpleNamespace(
-            grammars=None,
+            grammars=[req.grammar] if grammar else None,
             logit_bias=logit_bias,
             vocab_size=self.VOCAB,
             device="cpu",
         )
-        req = SimpleNamespace(rid="r0", grammar=FakeGrammar() if grammar else None)
         return SimpleNamespace(
             reqs=[req], sampling_info=sinfo, has_grammar=grammar, return_logprob=False
         )

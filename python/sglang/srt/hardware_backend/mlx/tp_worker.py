@@ -261,11 +261,6 @@ class MlxTpModelWorker(TpModelWorker):
             return None
         sampling = get_device().mlx_enable_sampling
         sinfo = batch.sampling_info
-        # The MLX paths never build a ForwardBatch, so the launch grammars that
-        # ForwardBatch.init_new would set stay None here unless the sampling
-        # info already carries them.
-        if sinfo.grammars is None and batch.has_grammar:
-            sinfo.grammars = [req.grammar for req in batch.reqs]
         has_grammar = bool(sinfo.grammars)
         # Grammars are enforced with or without the sampling flag; logit_bias
         # stays a sampling-flag feature.
