@@ -6,13 +6,14 @@ Primary upstream: `sgl-project/sglang` (GitHub fork parent). Secondary upstreams
 plus the `topic/*` branches below, merged with `--no-ff`. Port `py-sglang-devel` in
 `eejd/macports-ports-local` builds `main` pinned by commit (no local patches); port
 `py-sglang-local` builds the tags `v<base>-local<NN>` on `local`, `<base>` being the last upstream
-release `local` contains (ADR-0008). That is `v0.5.22` (published 2026-10-19): upstream cuts a
-release from a release branch, so no release tag is an ancestor of `main`; `local` contains
-v0.5.22 by content: the branch point (`684fea8af3`, `main` of 2026-10-13) is an ancestor of
-`main`, and the two cherry-picks on the release branch are on `main` (`git cherry`: `7ca4cbfcef`,
-`ff8d964cf5`). `local` is 485 commits past that branch point (`f0b6590722`, `main` of
-2026-10-20). v0.5.22 already carries the MLX start-up fix (sgl-project/sglang#41314) that v0.5.21
-lacked.
+release `local` contains (ADR-0008). The current base is `v1.0.1` (section below, on
+`integrate/v1.0.1`, not yet tagged). The previous base `v0.5.22` (published 2026-10-19) is
+covered by the tags table below. Upstream cuts a release from a release branch, so no release tag
+is an ancestor of `main`; `local` contains v0.5.22 by content: the branch point (`684fea8af3`,
+`main` of 2026-10-13) is an ancestor of `main`, and the two cherry-picks on the release branch are
+on `main` (`git cherry`: `7ca4cbfcef`, `ff8d964cf5`). `local` was 485 commits past that branch
+point (`f0b6590722`, `main` of 2026-10-20). v0.5.22 already carries the MLX start-up fix
+(sgl-project/sglang#41314) that v0.5.21 lacked.
 
 ## Release base v1.0.1 (`integrate/v1.0.1`, not yet tagged)
 
@@ -35,7 +36,7 @@ Patch disposition (fork topics on `origin/local` since v1.0.0):
 |---|---|---|---|
 | `topic/mlx-hybrid-radix-auto-no-buffer` (#7) | `5c67965e10` | kept | replayed; MLX suite passes |
 | `topic/mlx-non-overlap-relay-device` (#8) | `dc59641d8a` | kept | replayed; MLX suite passes |
-| `topic/tools-block-as-sent` (#9) | `bd3fedaac1` | kept | replayed; serving_chat tests not re-run here |
+| `topic/tools-block-as-sent` (#9) | `bd3fedaac1` | superseded | delta removed on `origin/local` by `cd395d90e4` ("use upstream 1.0's as-sent tool serialization": `to_template_dict` and its tests removed); v1.0.1 has no `to_template_dict` |
 | `topic/mlx-grammar-requires-sampling` (#10) | `8a6c06cfb8` | superseded by #32 | grammars enforced without the flag; refusal removed |
 | `topic/mlx-hybrid-aux-state-budget` (#12) | `def3066a4a` | kept | replayed; MLX suite passes |
 | `topic/mlx-hybrid-prefix-hit` (#14) | `404f02a785` | kept | replayed; MLX suite passes |
@@ -50,7 +51,7 @@ Patch disposition (fork topics on `origin/local` since v1.0.0):
 | `topic/mlx-refuse-speculative` (#34) | `ae278e1eda` | kept | replayed |
 | `topic/mlx-dense-pool-eval` (#35) | `0c98dbe099` | kept | replayed; `take_pool_eval_arrays` kept in tp_worker |
 | `topic/mlx-dense-private-cache-budget` (#36) | `d64fe353c9` | kept | replayed |
-| `topic/ledger-tranche` (#37) | `1ed04f8485` | docs history | UPSTREAM.md tag notes only; no code; not carried into the v1.0.1 release base |
+| `topic/ledger-tranche` (#37) | `1ed04f8485` | docs history | `UPSTREAM.md` tag notes only, no code; an ancestor of HEAD via `origin/local` |
 | `update/2094-v1.0.0` (#38) | `54ad31c6bd` | base | `origin/local` head; integration parent |
 | `topic/mlx-torch-2.14-1.0` (runtime gate) | merged into `update/2094-v1.0.0` as `8ea575b035`, then #38 (`54ad31c6bd`) | kept, open decision | `python/sglang/srt/hardware_backend/mlx/runtime.py` `_SUPPORTED_TORCH_SERIES = (2, 14)` (commit `346e523434`); upstream v1.0.1 has `(2, 13)`; release pins torch 2.15.0, cohort runs 2.14.1 |
 
@@ -58,6 +59,8 @@ Dependency bounds declared by v1.0.1 `pyproject.toml` (v1.0.0 to v1.0.1 changes)
 - `tokenizers==0.23.2`, `transformers==5.19.0` (not 1.0.0 / 5.27.1 of the cohort)
 - `torch==2.15.0` (was 2.14.1), `torchaudio==2.11.1`, `torchvision==0.29.2` (new; Linux cu134 sources only)
 - `xgrammar==0.2.9` (was 0.2.7), `mistral_common>=1.13.0`, `urllib3>=2.3`, `torchcodec==0.17.0`, `sglang-kernel==0.4.12`, `flashinfer_python[cu13]==0.7.7` (CUDA only)
+- MLX (Apple) installs through the `srt_mps` extra (`python/pyproject_other.toml:234-242`), not the CUDA pins above: `mlx>=0.32.4`, `mlx-lm`, `torch==2.13.0`, `torchaudio==2.11.0`, `torchvision==0.28.0`, `torchcodec==0.15.0`.
+- Conflict, not changed here: the fork's torch gate `_SUPPORTED_TORCH_SERIES = (2, 14)` (`python/sglang/srt/hardware_backend/mlx/runtime.py:11`, pre-existing on `local`) contradicts the extra (torch 2.13.0), upstream v1.0.1's gate `(2, 13)`, and `docs/docs/hardware-platforms/apple_metal.mdx` ("stable PyTorch 2.13.x"). `pip install 'sglang[srt_mps]'` would therefore fail at startup on the gate. Decision owed.
 - Cohort test overlay (not an upstream bound): transformers 5.27.1 with tokenizers 0.23.3 on the MacPorts interpreter (`/tmp/llm1127/tok0233`); installed tokenizers 1.0.0 is blocked.
 
 Tested: `registered/unit/hardware_backend/mlx` on the MacPorts interpreter (`/opt/local/bin/python3.14`, PYTHONPATH overlay) and in the venv: 315 passed, 1 skipped, 2 failed (both `test_metal_profiler.py` 'device' namespace order dependence, also present on pure v1.0.1 when paired with `test_max_running_requests.py`).
