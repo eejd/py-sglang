@@ -50,9 +50,9 @@ Patch disposition (fork topics on `origin/local` since v1.0.0):
 | `topic/mlx-refuse-speculative` (#34) | `ae278e1eda` | kept | replayed |
 | `topic/mlx-dense-pool-eval` (#35) | `0c98dbe099` | kept | replayed; `take_pool_eval_arrays` kept in tp_worker |
 | `topic/mlx-dense-private-cache-budget` (#36) | `d64fe353c9` | kept | replayed |
-| `topic/ledger-tranche` (#37) | `1ed04f8485` | docs history | superseded by this section |
+| `topic/ledger-tranche` (#37) | `1ed04f8485` | docs history | UPSTREAM.md tag notes only; no code; not carried into the v1.0.1 release base |
 | `update/2094-v1.0.0` (#38) | `54ad31c6bd` | base | `origin/local` head; integration parent |
-| `topic/mlx-torch-2.14-1.0` (runtime gate) | (in #28 history) | kept, open decision | `python/sglang/srt/hardware_backend/mlx/runtime.py` `_SUPPORTED_TORCH_SERIES = (2, 14)`; upstream has `(2, 13)`; release pins torch 2.15.0, cohort runs 2.14.1 |
+| `topic/mlx-torch-2.14-1.0` (runtime gate) | merged into `update/2094-v1.0.0` as `8ea575b035`, then #38 (`54ad31c6bd`) | kept, open decision | `python/sglang/srt/hardware_backend/mlx/runtime.py` `_SUPPORTED_TORCH_SERIES = (2, 14)` (commit `346e523434`); upstream v1.0.1 has `(2, 13)`; release pins torch 2.15.0, cohort runs 2.14.1 |
 
 Dependency bounds declared by v1.0.1 `pyproject.toml` (v1.0.0 to v1.0.1 changes):
 - `tokenizers==0.23.2`, `transformers==5.19.0` (not 1.0.0 / 5.27.1 of the cohort)
