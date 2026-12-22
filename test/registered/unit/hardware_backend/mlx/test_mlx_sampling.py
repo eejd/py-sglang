@@ -602,6 +602,7 @@ class TestWorkerSamplingExtras(CustomTestCase):
                 for i in range(n)
             ],
             sampling_info=sinfo,
+            has_grammar=False,
             return_logprob=return_logprob,
             top_logprobs_nums=None,
             token_ids_logprobs=None,
