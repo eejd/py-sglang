@@ -835,7 +835,7 @@ class TestMlxAuxiliaryStateRunnerCache(unittest.TestCase):
         )
         runner._req_to_token_pool = MlxAuxiliaryStateReqToTokenPool(
             size=2,
-            max_context_len=8,
+            row_width=8,
             device="cpu",
             enable_memory_saver=False,
             auxiliary_state_size=4,
@@ -1326,7 +1326,7 @@ class TestMlxAuxiliaryStateRunnerCache(unittest.TestCase):
 
         pool = MlxAuxiliaryStateReqToTokenPool(
             size=2,
-            max_context_len=8,
+            row_width=8,
             device="cpu",
             enable_memory_saver=False,
             auxiliary_state_size=4,
