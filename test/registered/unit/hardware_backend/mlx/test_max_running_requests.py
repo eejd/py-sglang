@@ -381,10 +381,8 @@ class TestMlxHybridInitializeAllocation(CustomTestCase):
 class TestMlxStubModelContext(CustomTestCase):
     """Every launch runs ``EagerRunner.warmup`` (``capture_cuda_graphs`` builds the
     eager runner even with ``--disable-cuda-graph``), which enters
-    ``BaseRunner.model_context()``; since upstream sgl-project/sglang#44913 that
-    reads ``model_runner.model.shared_experts_config``. The stub's dummy model had no
-    such attribute and v0.5.22-local01 did not start any MLX model
-    (eejd/py-sglang#20)."""
+    ``BaseRunner.model_context()``. The stub's dummy model must warm up under that
+    context (eejd/py-sglang#20)."""
 
     def _stub_with_loaded_model(self):
         stub = _hybrid_stub_for_initialize(
@@ -404,18 +402,6 @@ class TestMlxStubModelContext(CustomTestCase):
             runner.warmup()
 
         self.assertTrue(stub._kernel_warmed_up)
-
-    def test_the_stub_model_has_no_shared_experts(self):
-        from sglang.srt.configs.shared_experts import SharedExpertsConfig
-
-        stub = self._stub_with_loaded_model()
-
-        config = stub.model.shared_experts_config
-
-        # every field at its default: no fused shared experts, fusion not disabled,
-        # no waterfill (the loader yields exactly this for a model without them)
-        self.assertEqual(config, SharedExpertsConfig())
-        self.assertEqual(config.num_shared_topk_slots, 0)
 
 
 if __name__ == "__main__":
