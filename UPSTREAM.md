@@ -7,8 +7,9 @@ plus the `topic/*` branches below, merged with `--no-ff`. Port `py-sglang-devel`
 `eejd/macports-ports-local` builds `main` pinned by commit (no local patches); port
 `py-sglang-local` builds the tags `v<base>-local<NN>` on `local`, `<base>` being the last upstream
 release `local` contains (ADR-0008). The current base is `v1.0.1` (section below, on
-`integrate/v1.0.1`, not yet tagged). The previous base `v0.5.22` (published 2026-10-19) is
-covered by the tags table below. Upstream cuts a release from a release branch, so no release tag
+`integrate/v1.0.1`, not yet tagged). The previous base was `v1.0.0` (`v1.0.0-local01` at
+`54ad31c6bd`); older tags are in the table below, starting at `v0.5.22` (published 2026-10-19).
+Upstream cuts a release from a release branch, so no release tag
 is an ancestor of `main`; `local` contains v0.5.22 by content: the branch point (`684fea8af3`,
 `main` of 2026-10-13) is an ancestor of `main`, and the two cherry-picks on the release branch are
 on `main` (`git cherry`: `7ca4cbfcef`, `ff8d964cf5`). `local` was 485 commits past that branch
@@ -74,6 +75,7 @@ Tested: `registered/unit/hardware_backend/mlx` on the MacPorts interpreter (`/op
 | `v0.5.23-local01` | `fd119bee30` (`local` after the merge of eejd/py-sglang#28, 2026-11-15) | upstream `v0.5.23` merged into `local` (see "Merge of upstream v0.5.23") + the topics below up to eejd/py-sglang#23 |
 | `v0.5.23-local02` | `edbb80e06f` (`local` after the merge of eejd/py-sglang#30, 2026-11-15) | `v0.5.23-local01` + `topic/gloo-loopback` (eejd/py-sglang#30: single-process MLX defaults gloo to loopback) |
 | `v0.5.23-local03` | `local` after the merge of eejd/py-sglang#37 (the `UPSTREAM.md` update that adds this row) | `v0.5.23-local02` + the six tranche topics below (eejd/py-sglang#31, #32, #33, #34, #35, #36): dense KV-pool scatter evaluated with its chunk (#25), dense private-cache budget (#24), `SGLANG_MLX_WIRED_LIMIT_GB` (#26), grammars enforced without `--mlx-enable-sampling` (#6), LFM2 loads, speculative decoding refused on MLX (#1). The `UPSTREAM.md` inside this tag is this one |
+| `v1.0.0-local01` | `54ad31c6bd` (`origin/local` before this integration) | `v1.0.0` + the MLX topics kept above and the torch 2.14 gate (#38) |
 
 
 ## Merge of upstream v0.5.23 (2026-11-14)
