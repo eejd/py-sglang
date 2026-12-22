@@ -53,6 +53,20 @@ class TestGrammarWithoutSampling(CustomTestCase):
 
     def _batch(self, *, grammar, logit_bias):
         class FakeGrammar:
+            finished = False
+
+            def allocate_vocab_mask(self, vocab_size, batch_size, device):
+                return torch.zeros(batch_size, vocab_size)
+
+            def fill_vocab_mask_batched(self, entries, vocab_mask):
+                pass
+
+            def move_vocab_mask(self, vocab_mask, device):
+                return vocab_mask
+
+            def is_terminated(self):
+                return False
+
             def apply_vocab_mask(self, logits, vocab_mask):
                 logits[0, 1] = -float("inf")
 
@@ -60,14 +74,9 @@ class TestGrammarWithoutSampling(CustomTestCase):
             grammars=None,
             logit_bias=logit_bias,
             vocab_size=self.VOCAB,
-            grammar_mask=None,
+            device="cpu",
         )
-        sinfo.update_regex_vocab_mask = lambda: setattr(
-            sinfo,
-            "grammar_mask",
-            SimpleNamespace(grammar=FakeGrammar(), vocab_mask=torch.zeros(1, 1)),
-        )
-        req = SimpleNamespace(rid="r0", grammar=object() if grammar else None)
+        req = SimpleNamespace(rid="r0", grammar=FakeGrammar() if grammar else None)
         return SimpleNamespace(
             reqs=[req], sampling_info=sinfo, has_grammar=grammar, return_logprob=False
         )
