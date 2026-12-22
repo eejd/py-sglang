@@ -29,7 +29,8 @@ from sglang.srt.hardware_backend.mlx.sampling import (
     MlxStepLogprobs,
     lazy_logprob_arrays,
 )
-from sglang.srt.managers.schedule_batch import Req, ScheduleBatch
+from sglang.srt.managers.req import Req
+from sglang.srt.managers.schedule_batch import ScheduleBatch
 from sglang.srt.managers.tp_worker import TpModelWorker
 from sglang.srt.managers.utils import GenerationBatchResult
 from sglang.srt.model_executor.forward_batch_info import ForwardBatch, PPProxyTensors
@@ -41,6 +42,7 @@ from sglang.srt.runtime_context import (
     get_model,
     get_schedule,
 )
+from sglang.srt.sampling.grammar_mask import build_grammar_mask
 
 logger = logging.getLogger(__name__)
 
@@ -259,12 +261,6 @@ class MlxTpModelWorker(TpModelWorker):
             return None
         sampling = get_device().mlx_enable_sampling
         sinfo = batch.sampling_info
-        # Mirror ForwardBatch.init_new's grammars population — the MLX paths
-        # never build a ForwardBatch, so without this the list stays None
-        # even when requests carry live grammar objects.
-        sinfo.grammars = (
-            [req.grammar for req in batch.reqs] if batch.has_grammar else None
-        )
         has_grammar = bool(sinfo.grammars)
         # Grammars are enforced with or without the sampling flag; logit_bias
         # stays a sampling-flag feature.
@@ -273,28 +269,17 @@ class MlxTpModelWorker(TpModelWorker):
         logit_bias = sinfo.logit_bias if sampling else None
         if not has_grammar and logit_bias is None:
             return None
-        if not has_grammar:
-            # logit_bias alone is already the dense [B, vocab] additive row we
-            # want; converting it directly skips a second [B, vocab] float32
-            # allocation and an add on every step (~6 MB of churn per step at
-            # vocab 200k, batch 8).  Not mutated below, so no clone is needed.
-            combined = logit_bias.to(device="cpu", dtype=torch.float32)
-        else:
-            combined = torch.zeros(
-                len(batch.reqs), sinfo.vocab_size, dtype=torch.float32
+        combined = torch.zeros(len(batch.reqs), sinfo.vocab_size, dtype=torch.float32)
+        if has_grammar:
+            grammar_mask = build_grammar_mask(
+                sinfo.grammars, vocab_size=sinfo.vocab_size, device=sinfo.device
             )
-            sinfo.update_regex_vocab_mask()
-            if sinfo.grammar_mask is not None:
-                grammar_mask = sinfo.grammar_mask
-                grammar_mask.grammar.apply_vocab_mask(
-                    logits=combined,
-                    vocab_mask=grammar_mask.vocab_mask.to("cpu"),
-                )
-                # Release promptly; mirrors the VRAM-leak note in the CUDA
-                # ModelRunner._preprocess_logits.
-                sinfo.grammar_mask = None
-            if logit_bias is not None:
-                combined += logit_bias.to("cpu")
+            grammar_mask.grammar.apply_vocab_mask(
+                logits=combined,
+                vocab_mask=grammar_mask.vocab_mask.to("cpu"),
+            )
+        if logit_bias is not None:
+            logit_bias.apply(combined, 1)
         rows = mx.array(combined.numpy())
         return {req.rid: rows[i] for i, req in enumerate(batch.reqs)}
 
@@ -335,13 +320,15 @@ class MlxTpModelWorker(TpModelWorker):
         """
         if not (
             self._sampling_active(batch)
-            and batch.sampling_info.has_custom_logit_processor
+            and batch.sampling_info.facts.custom_logit_processor
         ):
             return None
         sinfo = batch.sampling_info
 
         def hook(logits_np):
-            from sglang.srt.layers.sampler import apply_custom_logit_processor
+            from sglang.srt.sampling.custom_logit_processor import (
+                apply_custom_logit_processor,
+            )
 
             # torch.from_numpy shares memory with logits_np, so the
             # processors' in-place edits land in the returned array.

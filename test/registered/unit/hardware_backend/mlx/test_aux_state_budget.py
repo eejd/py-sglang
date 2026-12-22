@@ -88,7 +88,7 @@ class TestAuxiliaryStatePoolBudget(unittest.TestCase):
     def test_radix_held_snapshots_are_evicted_before_the_request_binds_its_slot(self):
         pool = MlxAuxiliaryStateReqToTokenPool(
             size=4,
-            max_context_len=8,
+            row_width=8,
             device="cpu",
             enable_memory_saver=False,
             auxiliary_state_size=3,
@@ -470,7 +470,7 @@ class TestRunnerBudget(unittest.TestCase):
         self._size(runner)
         pool = MlxAuxiliaryStateReqToTokenPool(
             size=4,
-            max_context_len=8,
+            row_width=8,
             device="cpu",
             enable_memory_saver=False,
             auxiliary_state_size=100_000,
