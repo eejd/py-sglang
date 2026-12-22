@@ -14,6 +14,54 @@ v0.5.22 by content: the branch point (`684fea8af3`, `main` of 2026-10-13) is an 
 2026-10-20). v0.5.22 already carries the MLX start-up fix (sgl-project/sglang#41314) that v0.5.21
 lacked.
 
+## Release base v1.0.1 (`integrate/v1.0.1`, not yet tagged)
+
+Release base: `sgl-project/sglang` tag `v1.0.1` (annotated tag object `a9f9d96338`, published 2026-12-18), commit `48602b700b00aab999a28a1925c8012bec4c604a`.
+
+Source: sgl-project/sglang@48602b700b00aab999a28a1925c8012bec4c604a
+
+Integration: `integrate/v1.0.1` = `origin/local` (`54ad31c6bd`) + `git merge --no-ff v1.0.1` (merge `4af00a6c20`) + four follow-up commits on top (`7ba97d6912` grammar population, `f78f9403d2` sampling batch fixture, `5c2368024f` row_width rename, `12cefb24e2` superseded stub test drop). Non-fork paths take v1.0.1; the 34 fork-touched paths were replayed per file with a 3-way merge (base v1.0.0, ours `origin/local`, theirs v1.0.1). Next tag if reviewed: `v1.0.1-local01`.
+
+Conflicts (5), resolved:
+- `python/sglang/srt/arg_groups/overrides.py`: kept the MLX gate; dropped the fork's XPU early return (upstream moved XPU handling).
+- `python/sglang/srt/hardware_backend/mlx/tp_worker.py` `_build_logit_edit_rows`: upstream structure; grammar mask applies with or without sampling; `logit_bias` only when sampling; the fork's grammar population is kept but only when `sinfo.grammars` is unset (upstream contract); unused import dropped.
+- `python/sglang/srt/managers/scheduler.py`: upstream `token_ids_logprob_rows` block, then the fork's `mlx_logprob_refusal(...)` call.
+- `test/registered/unit/hardware_backend/mlx/test_max_running_requests.py`: upstream `ReqKvInfo` import; unused `reset_context` dropped.
+- `test/registered/unit/test_model_overrides.py`: upstream file plus the fork's `test_mamba_radix_cache_resolution_on_mlx_never_picks_extra_buffer`.
+
+Patch disposition (fork topics on `origin/local` since v1.0.0):
+
+| Topic / PR | Merge | Disposition | Evidence |
+|---|---|---|---|
+| `topic/mlx-hybrid-radix-auto-no-buffer` (#7) | `5c67965e10` | kept | replayed; MLX suite passes |
+| `topic/mlx-non-overlap-relay-device` (#8) | `dc59641d8a` | kept | replayed; MLX suite passes |
+| `topic/tools-block-as-sent` (#9) | `bd3fedaac1` | kept | replayed; serving_chat tests not re-run here |
+| `topic/mlx-grammar-requires-sampling` (#10) | `8a6c06cfb8` | superseded by #32 | grammars enforced without the flag; refusal removed |
+| `topic/mlx-hybrid-aux-state-budget` (#12) | `def3066a4a` | kept | replayed; MLX suite passes |
+| `topic/mlx-hybrid-prefix-hit` (#14) | `404f02a785` | kept | replayed; MLX suite passes |
+| `topic/mlx-private-cache-admission` (#18) | `39fee03b27` | kept | replayed; `test_private_cache_admission.py` passes |
+| `topic/mlx-logprob-requires-sampling` (#17) | `7b8608d8a3` | kept | upstream refuses only the sampling-path prompt-logprob case; fork's refusal still needed (`test_mlx_logprob_refusal.py`) |
+| `topic/mlx-stub-model-context` (#21) | `d5672f7971` | superseded | upstream `model_context()` is `get_model().override(**entry_leaf_values(...))`; `model.shared_experts_config` no longer read; merged stub carries no `shared_experts_config`; fork test dropped (`12cefb24e2`) |
+| `topic/mlx-stub-model-context-test` (#23) | `59af245904` | superseded | tests the #21 layout; dropped with it |
+| `topic/gloo-loopback` (#30) | `edbb80e06f` | kept | replayed |
+| `topic/mlx-wired-limit-env` (#31) | `5111c317b8` | kept | `SGLANG_MLX_WIRED_LIMIT_GB` present (`environ.py`, `model_runner.py`) |
+| `topic/mlx-grammar-greedy-mask` (#32) | `92e4efccb4` | kept | grammar test ported to upstream `build_grammar_mask` (`test_grammar_greedy_mask.py`) |
+| `topic/mlx-lfm2-attention` (#33) | `69f9878815` | kept | replayed |
+| `topic/mlx-refuse-speculative` (#34) | `ae278e1eda` | kept | replayed |
+| `topic/mlx-dense-pool-eval` (#35) | `0c98dbe099` | kept | replayed; `take_pool_eval_arrays` kept in tp_worker |
+| `topic/mlx-dense-private-cache-budget` (#36) | `d64fe353c9` | kept | replayed |
+| `topic/ledger-tranche` (#37) | `1ed04f8485` | docs history | superseded by this section |
+| `update/2094-v1.0.0` (#38) | `54ad31c6bd` | base | `origin/local` head; integration parent |
+| `topic/mlx-torch-2.14-1.0` (runtime gate) | (in #28 history) | kept, open decision | `python/sglang/srt/hardware_backend/mlx/runtime.py` `_SUPPORTED_TORCH_SERIES = (2, 14)`; upstream has `(2, 13)`; release pins torch 2.15.0, cohort runs 2.14.1 |
+
+Dependency bounds declared by v1.0.1 `pyproject.toml` (v1.0.0 to v1.0.1 changes):
+- `tokenizers==0.23.2`, `transformers==5.19.0` (not 1.0.0 / 5.27.1 of the cohort)
+- `torch==2.15.0` (was 2.14.1), `torchaudio==2.11.1`, `torchvision==0.29.2` (new; Linux cu134 sources only)
+- `xgrammar==0.2.9` (was 0.2.7), `mistral_common>=1.13.0`, `urllib3>=2.3`, `torchcodec==0.17.0`, `sglang-kernel==0.4.12`, `flashinfer_python[cu13]==0.7.7` (CUDA only)
+- Cohort test overlay (not an upstream bound): transformers 5.27.1 with tokenizers 0.23.3 on the MacPorts interpreter (`/tmp/llm1127/tok0233`); installed tokenizers 1.0.0 is blocked.
+
+Tested: `registered/unit/hardware_backend/mlx` on the MacPorts interpreter (`/opt/local/bin/python3.14`, PYTHONPATH overlay) and in the venv: 315 passed, 1 skipped, 2 failed (both `test_metal_profiler.py` 'device' namespace order dependence, also present on pure v1.0.1 when paired with `test_max_running_requests.py`).
+
 ## Tags
 
 | Tag | Commit | Contains |
