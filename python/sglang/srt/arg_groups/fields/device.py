@@ -58,9 +58,9 @@ class Device(msgspec.Struct):
             "pure-decode steps only), logit_bias, output logprobs (sampled "
             "token / top-k / token_ids; prompt input logprobs are not "
             "computed), NaN sanitization (SGLANG_SANITIZE_NAN_LOGITS), and "
-            "per-request sampling_seed under "
-            "--enable-deterministic-inference (deterministic within MLX "
-            "only). Penalties are not applied. Grammar-constrained requests "
+            "per-request sampling_seed (deterministic within MLX only; "
+            "--enable-deterministic-inference also seeds requests without "
+            "one). Penalties are not applied. Grammar-constrained requests "
             "(response_format, tool_choice required or named, strict tools) are "
             "enforced with or without this flag."
         ),

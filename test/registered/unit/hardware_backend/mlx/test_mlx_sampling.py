@@ -488,11 +488,10 @@ class TestRunnerSelectTokens(CustomTestCase):
             self.assertNotIn(7, tokens.tolist())
             self.assertNotIn(7, [row[0] for row in lp.top_idx.tolist()])
 
-    def test_seed_is_gated_on_deterministic_inference(self):
-        """Upstream seed contract: SamplingBatchInfo only populates
-        sampling_seed under --enable-deterministic-inference, and then seeds
-        every row (default 42). A per-request seed outside that flag is
-        ignored by every other backend, so it is ignored here too."""
+    def test_request_seed_applies_and_flag_seeds_the_rest(self):
+        """A request's own seed applies with and without
+        --enable-deterministic-inference, as in ``sampling_params_pool``; the
+        flag only decides whether a request without one is seeded (42)."""
         from types import SimpleNamespace
 
         def make_req(sampling_seed):
@@ -509,7 +508,8 @@ class TestRunnerSelectTokens(CustomTestCase):
                 )
             )
 
-        self.assertIsNone(MlxSamplingParams.from_req(make_req(7)).seed)
+        self.assertEqual(MlxSamplingParams.from_req(make_req(7)).seed, 7)
+        self.assertEqual(MlxSamplingParams.from_req(make_req(0)).seed, 0)
         self.assertIsNone(
             MlxSamplingParams.from_req(make_req(None), deterministic_seeding=False).seed
         )
