@@ -77,6 +77,7 @@ Tested: `registered/unit/hardware_backend/mlx` on the MacPorts interpreter (`/op
 | `v0.5.23-local03` | `local` after the merge of eejd/py-sglang#37 (the `UPSTREAM.md` update that adds this row) | `v0.5.23-local02` + the six tranche topics below (eejd/py-sglang#31, #32, #33, #34, #35, #36): dense KV-pool scatter evaluated with its chunk (#25), dense private-cache budget (#24), `SGLANG_MLX_WIRED_LIMIT_GB` (#26), grammars enforced without `--mlx-enable-sampling` (#6), LFM2 loads, speculative decoding refused on MLX (#1). The `UPSTREAM.md` inside this tag is this one |
 | `v1.0.0-local01` | `54ad31c6bd` (`origin/local` before this integration) | `v1.0.0` + the MLX topics kept above and the torch 2.14 gate (#38) |
 | `v1.0.1-local01` | `826621d52d` (`local` after the merge of eejd/py-sglang#40) | upstream `v1.0.1` merged into `local` (see "Release base v1.0.1") |
+| `v1.0.1-local02` | `98ecf9a852` (`local` after the merge of eejd/py-sglang#41, 2026-12-26) | `v1.0.1-local01` + `topic/mlx-request-seed` |
 
 
 ## Merge of upstream v0.5.23 (2026-11-14)
