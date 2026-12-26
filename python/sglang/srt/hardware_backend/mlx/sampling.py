@@ -329,7 +329,8 @@ def _gumbel_noise(
     hash the token id, so their noise — and therefore their token — is the
     same either way.
     """
-    seeded_rows = [p.seed is not None for p in params]
+    # A greedy row never draws, so its seed does not count.
+    seeded_rows = [p.seed is not None and not p.is_greedy for p in params]
     if not any(seeded_rows):
         return mx.random.gumbel(shape=shape, key=key)
 
@@ -346,7 +347,7 @@ def _gumbel_noise(
     u = mx.clip(u, 2.0**-32, 1.0 - 2.0**-24)
     hash_noise = -mx.log(-mx.log(u))
 
-    if all(seeded_rows):
+    if all(s or p.is_greedy for s, p in zip(seeded_rows, params)):
         return hash_noise
     random_noise = mx.random.gumbel(shape=shape, key=key)
     return mx.where(mx.array(seeded_rows)[:, None], hash_noise, random_noise)
