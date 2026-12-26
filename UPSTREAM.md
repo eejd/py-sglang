@@ -7,7 +7,7 @@ plus the `topic/*` branches below, merged with `--no-ff`. Port `py-sglang-devel`
 `eejd/macports-ports-local` builds `main` pinned by commit (no local patches); port
 `py-sglang-local` builds the tags `v<base>-local<NN>` on `local`, `<base>` being the last upstream
 release `local` contains (ADR-0008). The current base is `v1.0.1` (section below, on
-`integrate/v1.0.1`, not yet tagged). The previous base was `v1.0.0` (`v1.0.0-local01` at
+`integrate/v1.0.1`, tagged `v1.0.1-local01`). The previous base was `v1.0.0` (`v1.0.0-local01` at
 `54ad31c6bd`); older tags are in the table below, starting at `v0.5.22` (published 2026-10-19).
 Upstream cuts a release from a release branch, so no release tag
 is an ancestor of `main`; `local` contains v0.5.22 by content: the branch point (`684fea8af3`,
@@ -16,13 +16,13 @@ on `main` (`git cherry`: `7ca4cbfcef`, `ff8d964cf5`). `local` was 485 commits pa
 point (`f0b6590722`, `main` of 2026-10-20). v0.5.22 already carries the MLX start-up fix
 (sgl-project/sglang#41314) that v0.5.21 lacked.
 
-## Release base v1.0.1 (`integrate/v1.0.1`, not yet tagged)
+## Release base v1.0.1 (`integrate/v1.0.1`, tagged `v1.0.1-local01`)
 
 Release base: `sgl-project/sglang` tag `v1.0.1` (annotated tag object `a9f9d96338`, published 2026-12-18), commit `48602b700b00aab999a28a1925c8012bec4c604a`.
 
 Source: sgl-project/sglang@48602b700b00aab999a28a1925c8012bec4c604a
 
-Integration: `integrate/v1.0.1` = `origin/local` (`54ad31c6bd`) + `git merge --no-ff v1.0.1` (merge `4af00a6c20`) + four follow-up commits on top (`7ba97d6912` grammar population, `f78f9403d2` sampling batch fixture, `5c2368024f` row_width rename, `12cefb24e2` superseded stub test drop). Non-fork paths take v1.0.1; the 34 fork-touched paths were replayed per file with a 3-way merge (base v1.0.0, ours `origin/local`, theirs v1.0.1). Next tag if reviewed: `v1.0.1-local01`.
+Integration: `integrate/v1.0.1` = `origin/local` (`54ad31c6bd`) + `git merge --no-ff v1.0.1` (merge `4af00a6c20`) + four follow-up commits on top (`7ba97d6912` grammar population, `f78f9403d2` sampling batch fixture, `5c2368024f` row_width rename, `12cefb24e2` superseded stub test drop). Non-fork paths take v1.0.1; the 34 fork-touched paths were replayed per file with a 3-way merge (base v1.0.0, ours `origin/local`, theirs v1.0.1). Tag: `v1.0.1-local01`.
 
 Conflicts (5), resolved:
 - `python/sglang/srt/arg_groups/overrides.py`: kept the MLX gate; dropped the fork's XPU early return (upstream moved XPU handling).
@@ -76,6 +76,7 @@ Tested: `registered/unit/hardware_backend/mlx` on the MacPorts interpreter (`/op
 | `v0.5.23-local02` | `edbb80e06f` (`local` after the merge of eejd/py-sglang#30, 2026-11-15) | `v0.5.23-local01` + `topic/gloo-loopback` (eejd/py-sglang#30: single-process MLX defaults gloo to loopback) |
 | `v0.5.23-local03` | `local` after the merge of eejd/py-sglang#37 (the `UPSTREAM.md` update that adds this row) | `v0.5.23-local02` + the six tranche topics below (eejd/py-sglang#31, #32, #33, #34, #35, #36): dense KV-pool scatter evaluated with its chunk (#25), dense private-cache budget (#24), `SGLANG_MLX_WIRED_LIMIT_GB` (#26), grammars enforced without `--mlx-enable-sampling` (#6), LFM2 loads, speculative decoding refused on MLX (#1). The `UPSTREAM.md` inside this tag is this one |
 | `v1.0.0-local01` | `54ad31c6bd` (`origin/local` before this integration) | `v1.0.0` + the MLX topics kept above and the torch 2.14 gate (#38) |
+| `v1.0.1-local01` | `826621d52d` (`local` after the merge of eejd/py-sglang#40) | upstream `v1.0.1` merged into `local` (see "Release base v1.0.1") |
 
 
 ## Merge of upstream v0.5.23 (2026-11-14)
@@ -113,3 +114,4 @@ posted to `sgl-project/sglang` before the quantbench + agentbench soak (ADR-0008
 | `topic/mlx-grammar-greedy-mask` | none yet | merged into `local` as eejd/py-sglang#32 (`92e4efccb4`; eejd/py-sglang#6): grammar vocab masks apply on the greedy path, grammar batches launch unchained without the flag, `GrammarManager` no longer refuses or skips grammars on MLX |
 | `topic/mlx-lfm2-attention` | none yet | merged into `local` as eejd/py-sglang#33 (`69f9878815`; eejd/py-sglang#1): LFM2 loads (`out_proj`, `q_layernorm`/`k_layernorm`, `embedding_norm`, tied head); greedy output equals mlx-lm up to a bf16 logit tie |
 | `topic/mlx-refuse-speculative` | none yet | merged into `local` as eejd/py-sglang#34 (`ae278e1eda`; eejd/py-sglang#1): `--speculative-algorithm` on MLX is refused at argument resolution with an explicit message |
+| `topic/mlx-request-seed` | none yet | `4f90ad99a0`, cut from `v1.0.1`: a request's `seed` applies on MLX without `--enable-deterministic-inference`, as in the torch sampler pool; requests without one stay random (eejd/agent-services-hive#1124) |
