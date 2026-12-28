@@ -877,6 +877,9 @@ class Function(BaseModel):
             data.pop("defer_loading", None)
         if self.strict is None:
             data.pop("strict", None)
+        for name in ("description", "parameters"):
+            if getattr(self, name) is None and name not in self.key_order:
+                data.pop(name, None)
         order = self.key_order
         if order:
             rest = [k for k in data if k not in order]
