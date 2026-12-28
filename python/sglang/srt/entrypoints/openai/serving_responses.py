@@ -1980,10 +1980,13 @@ class OpenAIServingResponses(OpenAIServingChat):
                             type="function",
                             function=Function(
                                 name=f"{tool.name}.{member['name']}",
-                                description=member.get("description"),
-                                parameters=member.get("parameters"),
                                 strict=bool(member.get("strict", False)),
                                 defer_loading=member.get("defer_loading"),
+                                **{
+                                    k: member[k]
+                                    for k in ("description", "parameters")
+                                    if member.get(k) is not None
+                                },
                             ),
                         )
                     )
@@ -2000,10 +2003,13 @@ class OpenAIServingResponses(OpenAIServingChat):
                     type="function",
                     function=Function(
                         name=tool.name,
-                        description=description,
-                        parameters=parameters,
                         strict=tool.strict,
                         defer_loading=tool.defer_loading if is_muse else None,
+                        **{
+                            k: v
+                            for k, v in (("description", description), ("parameters", parameters))
+                            if v is not None
+                        },
                     ),
                 )
             )
