@@ -925,5 +925,27 @@ class TestThinkingObject(unittest.TestCase):
         self.assertIs(request.chat_template_kwargs["thinking"], False)
 
 
+class TestToolOmitsUnsentFields(CustomTestCase):
+    """A tool the client did not fill in must not gain null fields."""
+
+    def test_tool_without_description_or_parameters_omits_them(self):
+        tool = Tool.model_validate({"type": "function", "function": {"name": "ping"}})
+        self.assertEqual(
+            tool.model_dump(),
+            {"type": "function", "function": {"name": "ping"}},
+        )
+        self.assertEqual(
+            json.loads(tool.model_dump_json()),
+            {"type": "function", "function": {"name": "ping"}},
+        )
+
+    def test_tool_keeps_explicit_null_description_it_was_sent(self):
+        raw = {
+            "type": "function",
+            "function": {"name": "ping", "description": None},
+        }
+        self.assertEqual(Tool.model_validate(raw).model_dump(), raw)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
