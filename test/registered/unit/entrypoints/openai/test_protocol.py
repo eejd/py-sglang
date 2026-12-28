@@ -946,6 +946,17 @@ class TestToolOmitsUnsentFields(CustomTestCase):
         }
         self.assertEqual(Tool.model_validate(raw).model_dump(), raw)
 
+    def test_dumped_function_keeps_call_site_key_order(self):
+        function = Function(
+            name="lookup",
+            **{"description": "Find a record.", "parameters": {"type": "object"}},
+            strict=True,
+        )
+        self.assertEqual(
+            list(Tool(type="function", function=function).model_dump()["function"]),
+            ["name", "description", "parameters", "strict"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

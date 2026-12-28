@@ -210,12 +210,12 @@ class DeepSeekRecipeChatEncodingAdapter:
                 type="function",
                 function=Function(
                     name=tool.name,
-                    strict=tool.strict,
                     **{
                         k: v
                         for k, v in (("description", tool.description), ("parameters", tool.parameters))
                         if v is not None
                     },
+                    strict=tool.strict,
                 ),
             )
             for tool in loaded_tools(conversation)
